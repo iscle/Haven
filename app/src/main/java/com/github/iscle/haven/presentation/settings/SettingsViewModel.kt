@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.InstalledApp
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.TemperatureUnit
 import com.github.iscle.haven.domain.model.Weather
@@ -11,7 +13,10 @@ import com.github.iscle.haven.domain.usecase.GetAppPreferencesUseCase
 import com.github.iscle.haven.domain.usecase.GetBackgroundIntervalUseCase
 import com.github.iscle.haven.domain.usecase.GetCityNameUseCase
 import com.github.iscle.haven.domain.usecase.GetInstalledAppsUseCase
+import com.github.iscle.haven.domain.usecase.GetPhotoProvidersUseCase
 import com.github.iscle.haven.domain.usecase.GetPhotoSourcesUseCase
+import com.github.iscle.haven.domain.usecase.SetPhotoProviderApiKeyUseCase
+import com.github.iscle.haven.domain.usecase.SetPhotoProviderEnabledUseCase
 import com.github.iscle.haven.domain.usecase.GetWeatherUseCase
 import com.github.iscle.haven.domain.usecase.SetAdaptiveBrightnessUseCase
 import com.github.iscle.haven.domain.usecase.SetAmbientFollowSunUseCase
@@ -41,6 +46,7 @@ data class SettingsUiState(
     val preferences: AppPreferences = AppPreferences(),
     val apps: List<InstalledApp> = emptyList(),
     val photoSources: List<PhotoSource> = emptyList(),
+    val photoProviders: PhotoProviderSettings = PhotoProviderSettings(),
     /** Only used for the sun times behind the ambient schedule. */
     val weather: Weather? = null
 ) {
@@ -66,7 +72,10 @@ class SettingsViewModel @Inject constructor(
     private val setUse24HourClockUseCase: SetUse24HourClockUseCase,
     private val setShowSecondsUseCase: SetShowSecondsUseCase,
     private val setHideNotificationContentUseCase: SetHideNotificationContentUseCase,
-    private val setNotificationPackageAllowedUseCase: SetNotificationPackageAllowedUseCase
+    private val setNotificationPackageAllowedUseCase: SetNotificationPackageAllowedUseCase,
+    private val getPhotoProvidersUseCase: GetPhotoProvidersUseCase,
+    private val setPhotoProviderEnabledUseCase: SetPhotoProviderEnabledUseCase,
+    private val setPhotoProviderApiKeyUseCase: SetPhotoProviderApiKeyUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -117,6 +126,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             getPhotoSourcesUseCase().collect { sources ->
                 _uiState.update { it.copy(photoSources = sources) }
+            }
+        }
+        viewModelScope.launch {
+            getPhotoProvidersUseCase().collect { providers ->
+                _uiState.update { it.copy(photoProviders = providers) }
             }
         }
     }
@@ -182,5 +196,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setNotificationPackageAllowed(packageName: String, allowed: Boolean) {
         viewModelScope.launch { setNotificationPackageAllowedUseCase(packageName, allowed) }
+    }
+
+    fun setPhotoProviderEnabled(provider: PhotoProvider, enabled: Boolean) {
+        Timber.i("SettingsViewModel: ${provider.displayName} enabled=$enabled")
+        viewModelScope.launch { setPhotoProviderEnabledUseCase(provider, enabled) }
+    }
+
+    fun setPhotoProviderApiKey(provider: PhotoProvider, apiKey: String) {
+        viewModelScope.launch { setPhotoProviderApiKeyUseCase(provider, apiKey) }
     }
 }

@@ -3,6 +3,8 @@ package com.github.iscle.haven.data.repository
 import com.github.iscle.haven.data.local.PreferencesDataSource
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.BackgroundImage
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.TemperatureUnit
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +23,15 @@ class PreferencesRepositoryImpl @Inject constructor(
     override val pinnedImage: Flow<BackgroundImage?> = preferencesDataSource.pinnedImage
     override val photoSources: Flow<List<PhotoSource>> = preferencesDataSource.photoSources
     override val lastPhotoSourceId: Flow<String?> = preferencesDataSource.lastPhotoSourceId
+    override val photoProviders: Flow<PhotoProviderSettings> = preferencesDataSource.photoProviders
+
+    override suspend fun setPhotoProviderEnabled(provider: PhotoProvider, enabled: Boolean) {
+        preferencesDataSource.setPhotoProviderEnabled(provider, enabled)
+    }
+
+    override suspend fun setPhotoProviderApiKey(provider: PhotoProvider, apiKey: String) {
+        preferencesDataSource.setPhotoProviderApiKey(provider, apiKey)
+    }
 
     override suspend fun setBackgroundInterval(seconds: Int) {
         preferencesDataSource.setBackgroundInterval(seconds)

@@ -103,21 +103,39 @@ app/src/main/java/com/github/iscle/haven/
 | --- | --- |
 | UI | Jetpack Compose, Material 3 |
 | DI | Hilt |
-| Networking | WebView for Unsplash; Ktor for weather; kotlinx.serialization |
+| Networking | Ktor for photo APIs and weather; kotlinx.serialization |
 | Storage | Room (history, photo cache), DataStore (preferences) |
 | Images | Coil |
 | Logging | Timber |
 
-Wallpapers use Unsplash's private website API (`/napi`) through an Android WebView.
-The WebView runs the site's JavaScript browser verification and retains its session cookies;
-no Unsplash API key or alternate photo provider is used. Keep Android System WebView up to
-date. Weather uses Open-Meteo.
+Wallpapers come from public photo APIs, switched on in Settings → Display → Photo providers
+(any combination):
 
-The browser transport is separate from response parsing and retry policy. Requests are
-serialized, cancellable, limited to Unsplash's HTTPS origin, and timed out; each WebView is
-destroyed when its request finishes. Cached photo batches are consumed transactionally.
-The home screen holds the decoded wallpaper until the next one is ready and retries failed
-loads automatically.
+| Provider | Key | Used for |
+| --- | --- | --- |
+| [Unsplash](https://unsplash.com/developers) | Your own Access Key | Searches and collections |
+| [Pixabay](https://pixabay.com/api/docs/) | Haven ships a key; yours can replace it | Searches |
+| [Picsum](https://picsum.photos/) | None | Random photos (it cannot search) |
+
+Search sources ask a random searchable provider that is switched on. Weather uses Open-Meteo.
+
+### Rotation
+
+Wallpapers should rarely repeat, and the APIs should see as few requests as possible:
+
+- Each feed (a provider answering one search or collection) walks its result pages in a
+  shuffled order **without replacement**, one page per request, so a 30–100 photo page
+  covers that many rotations.
+- Every photo shown is remembered for 30 days across feeds and providers; overlapping
+  searches and later cycles skip what was already on screen.
+- A full cycle that finds nothing new pauses that feed for six hours.
+- Each provider has an hourly request budget and an exponential cool-down after errors
+  (longer for rate limits and bad keys), so a failing service is left alone.
+- Only when no source has anything new does Haven show a repeat: the photo seen longest
+  ago, then older wallpapers from history, so the clock keeps rotating offline too.
+
+Buffered photos expire after 20 hours because Pixabay's image links are temporary; the same
+applies to Pixabay photos kept in favorites.
 
 ## Releases
 
@@ -130,7 +148,7 @@ git push origin v1.0.1
 ```
 
 Every push and pull request runs unit tests, lint, a debug build, and offline Android
-regression tests for WebView transport, Room cache transactions, and Compose image loading.
+regression tests for the rotation queries, the database upgrade, and Compose image loading.
 
 ## Testing
 
@@ -138,11 +156,9 @@ regression tests for WebView transport, Room cache transactions, and Compose ima
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 # With an emulator or device connected:
 ./gradlew connectedDebugAndroidTest
-# Optional live test of Unsplash's current browser check and private API:
-./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.havenLiveNetwork=true
 ```
 
-The live smoke test is skipped by default so CI does not depend on Unsplash availability.
+Tests never call the photo APIs, so CI does not depend on their availability.
 Unit tests cover private endpoint parameters, retry/cancellation behavior, source selection,
 cache batching, startup recovery, overlapping requests, and pinned-photo races.
 

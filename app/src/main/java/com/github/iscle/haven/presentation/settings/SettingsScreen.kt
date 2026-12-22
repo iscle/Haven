@@ -3,7 +3,6 @@ package com.github.iscle.haven.presentation.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
@@ -79,6 +78,9 @@ import com.github.iscle.haven.BuildConfig
 import com.github.iscle.haven.data.notifications.NotificationAccess
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.InstalledApp
+import com.github.iscle.haven.domain.model.DEFAULT_PIXABAY_API_KEY
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.TemperatureUnit
 import com.github.iscle.haven.presentation.apps.AppDrawerActivity
 import com.github.iscle.haven.presentation.photosource.PhotoSourceActivity
@@ -136,9 +138,6 @@ private val backgroundIntervals = listOf(
 
 /** Apps listed in the allow-list before "See all N apps" is used. */
 private const val ALLOW_LIST_PREVIEW_SIZE = 6
-
-/** The Unsplash search the wallpapers come from. */
-private const val PHOTO_SOURCE_QUERY = "wallpaper nature"
 
 private fun formatInterval(seconds: Int): String {
     return when {
@@ -432,7 +431,10 @@ private fun DisplayPane(
         SettingsRow(
             title = "Photo source",
             subtitle = listOfNotNull(
-                "Unsplash",
+                PhotoProvider.entries
+                    .filter { it in uiState.photoProviders.enabled }
+                    .joinToString(" + ") { it.displayName }
+                    .ifEmpty { "No providers on" },
                 activeSource?.label,
                 "$sourceCount ${if (sourceCount == 1) "source" else "sources"} on"
             ).joinToString(" · "),
@@ -554,6 +556,146 @@ private fun DisplayPane(
                 )
             }
         )
+    }
+
+    PhotoProvidersSection(uiState, viewModel)
+}
+
+/**
+ * The services wallpapers come from. Any combination may be on; search
+ * sources use Unsplash and Pixabay, and Picsum adds random photos of its own.
+ */
+@Composable
+private fun PhotoProvidersSection(
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel
+) {
+    val context = LocalContext.current
+    val providers = uiState.photoProviders
+
+    SectionLabel("Photo providers")
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .havenCard()
+            .padding(horizontal = 28.dp, vertical = 6.dp)
+    ) {
+        PhotoProvider.entries.forEachIndexed { index, provider ->
+            val enabled = provider in providers.enabled
+            val isLast = index == PhotoProvider.entries.lastIndex
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    title = provider.displayName,
+                    subtitle = providerSubtitle(provider, providers),
+                    showDivider = !provider.needsApiKey && !isLast,
+                    trailing = {
+                        HavenSwitch(
+                            checked = enabled,
+                            onCheckedChange = { viewModel.setPhotoProviderEnabled(provider, it) }
+                        )
+                    }
+                )
+                if (provider.needsApiKey) {
+                    ApiKeyField(
+                        provider = provider,
+                        savedKey = providers.apiKey(provider),
+                        onSave = { viewModel.setPhotoProviderApiKey(provider, it) },
+                        onGetKey = { provider.keyUrl?.let { openUrl(context, it) } },
+                        modifier = Modifier.padding(bottom = 22.dp)
+                    )
+                    if (!isLast) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(Color.White.copy(alpha = 0.07f))
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun providerSubtitle(provider: PhotoProvider, settings: PhotoProviderSettings): String {
+    val needsKey = provider.needsApiKey && settings.apiKey(provider).isBlank()
+    return when (provider) {
+        PhotoProvider.UNSPLASH ->
+            if (needsKey) "Needs your Access Key from unsplash.com/developers" else "Searches and collections"
+        PhotoProvider.PIXABAY ->
+            if (settings.pixabayApiKey == DEFAULT_PIXABAY_API_KEY) "Searches · using Haven's key" else "Searches · using your key"
+        PhotoProvider.PICSUM -> "Random photos, no key needed · ignores searches"
+    }
+}
+
+/** A key field that saves on demand, so half-typed keys are never used. */
+@Composable
+private fun ApiKeyField(
+    provider: PhotoProvider,
+    savedKey: String,
+    onSave: (String) -> Unit,
+    onGetKey: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var input by remember(savedKey) { mutableStateOf(savedKey) }
+    val changed = input.trim() != savedKey
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(58.dp)
+                .glass(
+                    shape = RoundedCornerShape(14.dp),
+                    fill = Color.Black.copy(alpha = 0.2f),
+                    border = Color.White.copy(alpha = 0.22f)
+                )
+                .padding(horizontal = 20.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (input.isEmpty()) {
+                Text(
+                    text = "${provider.displayName} API key",
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = HavenOnSurface.copy(alpha = 0.42f)
+                )
+            }
+            BasicTextField(
+                value = input,
+                onValueChange = { input = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Ascii,
+                    autoCorrectEnabled = false
+                ),
+                cursorBrush = SolidColor(HavenAccent),
+                textStyle = TextStyle(
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = HavenOnSurface
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (changed) {
+            HavenFilledButton(
+                text = "Save",
+                onClick = { onSave(input.trim()) },
+                height = 58.dp
+            )
+        } else if (provider.keyUrl != null) {
+            HavenOutlinedButton(
+                text = "Get a key",
+                onClick = onGetKey,
+                height = 58.dp
+            )
+        }
     }
 }
 
@@ -1024,8 +1166,8 @@ private fun AboutPane() {
         )
         SettingsRow(
             title = "Photos",
-            subtitle = "Wallpapers from Unsplash",
-            onClick = { openUnsplashSource(context) },
+            subtitle = "Wallpapers from Unsplash, Pixabay and Picsum",
+            onClick = { context.startActivity(Intent(context, PhotoSourceActivity::class.java)) },
             trailing = {
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
@@ -1051,13 +1193,6 @@ private fun AboutPane() {
         )
     }
     Spacer(Modifier.height(4.dp))
-}
-
-private fun openUnsplashSource(context: Context) {
-    openUrl(
-        context,
-        "https://unsplash.com/s/photos/${Uri.encode(PHOTO_SOURCE_QUERY)}"
-    )
 }
 
 private fun openUrl(context: Context, url: String) {

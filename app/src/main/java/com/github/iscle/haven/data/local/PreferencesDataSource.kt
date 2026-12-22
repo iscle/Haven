@@ -13,6 +13,9 @@ import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.DEFAULT_AMBIENT_END_MINUTES
 import com.github.iscle.haven.domain.model.DEFAULT_AMBIENT_START_MINUTES
 import com.github.iscle.haven.domain.model.DEFAULT_PHOTO_SOURCES
+import com.github.iscle.haven.domain.model.DEFAULT_PIXABAY_API_KEY
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.BackgroundImage
 import com.github.iscle.haven.domain.model.TemperatureUnit
@@ -35,6 +38,10 @@ class PreferencesDataSource @Inject constructor(
         val LATITUDE_KEY = stringPreferencesKey("latitude")
         val LONGITUDE_KEY = stringPreferencesKey("longitude")
         val UNSPLASH_API_KEY = stringPreferencesKey("unsplash_api_key")
+        val PIXABAY_API_KEY = stringPreferencesKey("pixabay_api_key")
+        val UNSPLASH_ENABLED_KEY = booleanPreferencesKey("provider_unsplash_enabled")
+        val PIXABAY_ENABLED_KEY = booleanPreferencesKey("provider_pixabay_enabled")
+        val PICSUM_ENABLED_KEY = booleanPreferencesKey("provider_picsum_enabled")
         val WEATHER_API_KEY = stringPreferencesKey("weather_api_key")
 
         val NIGHT_MODE_KEY = booleanPreferencesKey("night_mode_enabled")
@@ -104,6 +111,18 @@ class PreferencesDataSource @Inject constructor(
             }.onFailure { Timber.w(it, "Failed to read photo sources") }
                 .getOrDefault(DEFAULT_PHOTO_SOURCES)
         }
+    }
+
+    val photoProviders: Flow<PhotoProviderSettings> = dataStore.data.map { preferences ->
+        PhotoProviderSettings(
+            enabled = buildSet {
+                if (preferences[UNSPLASH_ENABLED_KEY] ?: false) add(PhotoProvider.UNSPLASH)
+                if (preferences[PIXABAY_ENABLED_KEY] ?: true) add(PhotoProvider.PIXABAY)
+                if (preferences[PICSUM_ENABLED_KEY] ?: false) add(PhotoProvider.PICSUM)
+            },
+            unsplashApiKey = preferences[UNSPLASH_API_KEY].orEmpty(),
+            pixabayApiKey = preferences[PIXABAY_API_KEY] ?: DEFAULT_PIXABAY_API_KEY
+        )
     }
 
     val lastPhotoSourceId: Flow<String?> = dataStore.data.map { preferences ->
@@ -205,6 +224,30 @@ class PreferencesDataSource @Inject constructor(
             dataStore.edit { preferences ->
                 preferences[PHOTO_SOURCES_KEY] =
                     json.encodeToString(sources.map(PhotoSourceDto::fromDomain))
+            }
+        }
+    }
+
+    suspend fun setPhotoProviderEnabled(provider: PhotoProvider, enabled: Boolean) = putBoolean(
+        when (provider) {
+            PhotoProvider.UNSPLASH -> UNSPLASH_ENABLED_KEY
+            PhotoProvider.PIXABAY -> PIXABAY_ENABLED_KEY
+            PhotoProvider.PICSUM -> PICSUM_ENABLED_KEY
+        },
+        enabled
+    )
+
+    /** A blank key clears Unsplash's, and puts Pixabay back on Haven's default. */
+    suspend fun setPhotoProviderApiKey(provider: PhotoProvider, apiKey: String) {
+        val key = when (provider) {
+            PhotoProvider.UNSPLASH -> UNSPLASH_API_KEY
+            PhotoProvider.PIXABAY -> PIXABAY_API_KEY
+            PhotoProvider.PICSUM -> return
+        }
+        withContext(Dispatchers.IO) {
+            Timber.d("Setting ${provider.displayName} API key (${if (apiKey.isBlank()) "cleared" else "set"})")
+            dataStore.edit { preferences ->
+                if (apiKey.isBlank()) preferences.remove(key) else preferences[key] = apiKey.trim()
             }
         }
     }

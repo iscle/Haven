@@ -1,5 +1,7 @@
 package com.github.iscle.haven.domain.usecase
 
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.Flow
@@ -50,4 +52,24 @@ class RemovePhotoSourceUseCase @Inject constructor(
         val current = preferencesRepository.photoSources.first()
         preferencesRepository.setPhotoSources(current.filterNot { it.id == sourceId })
     }
+}
+
+class GetPhotoProvidersUseCase @Inject constructor(
+    private val preferencesRepository: PreferencesRepository
+) {
+    operator fun invoke(): Flow<PhotoProviderSettings> = preferencesRepository.photoProviders
+}
+
+class SetPhotoProviderEnabledUseCase @Inject constructor(
+    private val preferencesRepository: PreferencesRepository
+) {
+    suspend operator fun invoke(provider: PhotoProvider, enabled: Boolean) =
+        preferencesRepository.setPhotoProviderEnabled(provider, enabled)
+}
+
+class SetPhotoProviderApiKeyUseCase @Inject constructor(
+    private val preferencesRepository: PreferencesRepository
+) {
+    suspend operator fun invoke(provider: PhotoProvider, apiKey: String) =
+        preferencesRepository.setPhotoProviderApiKey(provider, apiKey)
 }

@@ -3,12 +3,12 @@ package com.github.iscle.haven.di
 import com.github.iscle.haven.data.repository.AppsRepositoryImpl
 import com.github.iscle.haven.data.repository.NotificationRepositoryImpl
 import com.github.iscle.haven.data.repository.PreferencesRepositoryImpl
-import com.github.iscle.haven.data.repository.UnsplashRepositoryImpl
+import com.github.iscle.haven.data.repository.PhotoRepositoryImpl
 import com.github.iscle.haven.data.repository.WeatherRepositoryImpl
 import com.github.iscle.haven.domain.repository.AppsRepository
 import com.github.iscle.haven.domain.repository.NotificationRepository
 import com.github.iscle.haven.domain.repository.PreferencesRepository
-import com.github.iscle.haven.domain.repository.UnsplashRepository
+import com.github.iscle.haven.domain.repository.PhotoRepository
 import com.github.iscle.haven.domain.repository.WeatherRepository
 import dagger.Binds
 import dagger.Module
@@ -28,9 +28,9 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindUnsplashRepository(
-        unsplashRepositoryImpl: UnsplashRepositoryImpl
-    ): UnsplashRepository
+    abstract fun bindPhotoRepository(
+        photoRepositoryImpl: PhotoRepositoryImpl
+    ): PhotoRepository
 
     @Binds
     @Singleton

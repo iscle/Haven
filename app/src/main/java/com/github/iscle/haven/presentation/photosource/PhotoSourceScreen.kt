@@ -237,7 +237,7 @@ private fun Header(
                     .background(Color.White.copy(alpha = 0.1f))
             )
             SegmentedToggle(
-                options = listOf("Unsplash", "On device"),
+                options = listOf("Online", "On device"),
                 selectedIndex = if (tab == PhotoSourceTab.UNSPLASH) 0 else 1,
                 onSelect = { index ->
                     onSelectTab(
@@ -292,7 +292,7 @@ private fun AddSourceRow(
             Box(modifier = Modifier.weight(1f)) {
                 if (input.isEmpty()) {
                     Text(
-                        text = "Add a query or paste a collection URL",
+                        text = "Add a search or paste an Unsplash collection URL",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Medium,
                         color = HavenOnSurface.copy(alpha = 0.42f)

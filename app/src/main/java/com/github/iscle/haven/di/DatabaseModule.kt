@@ -24,7 +24,9 @@ object DatabaseModule {
             HavenDatabase::class.java,
             "haven_database"
         )
-        .fallbackToDestructiveMigration() // For development - remove in production
+        .addMigrations(HavenDatabase.MIGRATION_7_8)
+        // Older development schemas have no migration path.
+        .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4, 5, 6)
         .build()
     }
     
@@ -36,9 +38,9 @@ object DatabaseModule {
     
     @Provides
     @Singleton
-    fun providePhotoCacheDao(
+    fun providePhotoRotationDao(
         database: HavenDatabase
-    ) = database.photoCacheDao()
+    ) = database.photoRotationDao()
 }
 
 

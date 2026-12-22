@@ -65,6 +65,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.imageLoader
+import com.github.iscle.haven.domain.model.providerName
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.HavenNotification
 import com.github.iscle.haven.domain.model.Weather
@@ -300,7 +301,7 @@ fun HomeScreen(
                     val credit = loadedBackground?.image
                     if (credit != null && preferences.showPhotographerCredit) {
                         Text(
-                            text = "${credit.photographer} · Unsplash",
+                            text = listOfNotNull(credit.photographer, credit.providerName).joinToString(" · "),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Medium,
                             letterSpacing = 0.85.sp,

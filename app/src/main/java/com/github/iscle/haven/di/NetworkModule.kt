@@ -1,13 +1,14 @@
 package com.github.iscle.haven.di
 
-import com.github.iscle.haven.data.remote.UnsplashTransport
-import com.github.iscle.haven.data.remote.WebViewUnsplashTransport
+import com.github.iscle.haven.data.remote.KtorPhotoHttp
+import com.github.iscle.haven.data.remote.PhotoHttp
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.DEFAULT
@@ -27,6 +28,11 @@ annotation class WeatherClient
 @Retention(AnnotationRetention.BINARY)
 annotation class GeocodingClient
 
+/** Shared by the photo APIs (Unsplash, Pixabay, Picsum); each builds absolute URLs. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class PhotoClient
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -40,7 +46,19 @@ object NetworkModule {
     }
 
     @Provides
-    fun provideUnsplashTransport(transport: WebViewUnsplashTransport): UnsplashTransport = transport
+    fun providePhotoHttp(http: KtorPhotoHttp): PhotoHttp = http
+
+    @Provides
+    @Singleton
+    @PhotoClient
+    fun providePhotoHttpClient(): HttpClient = HttpClient(Android) {
+        install(HttpTimeout) {
+            connectTimeoutMillis = 15_000
+            socketTimeoutMillis = 20_000
+            requestTimeoutMillis = 30_000
+        }
+        // No logging: the Pixabay key travels in the URL and Unsplash's in a header.
+    }
 
     @Provides
     @Singleton

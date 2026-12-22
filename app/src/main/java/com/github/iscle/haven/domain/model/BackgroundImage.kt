@@ -5,7 +5,7 @@ data class BackgroundImage(
     val url: String,
     val photographer: String,
     val photographerUsername: String,
-    val unsplashUrl: String? = null,
+    val pageUrl: String? = null,
     val artistProfileUrl: String? = null,
     val profileImageUrl: String? = null
 )

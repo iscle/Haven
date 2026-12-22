@@ -2,6 +2,8 @@ package com.github.iscle.haven.domain.repository
 
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.BackgroundImage
+import com.github.iscle.haven.domain.model.PhotoProvider
+import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.TemperatureUnit
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +16,7 @@ interface PreferencesRepository {
     val pinnedImage: Flow<BackgroundImage?>
     val photoSources: Flow<List<PhotoSource>>
     val lastPhotoSourceId: Flow<String?>
+    val photoProviders: Flow<PhotoProviderSettings>
 
     suspend fun setBackgroundInterval(seconds: Int)
     suspend fun setCityName(city: String)
@@ -32,4 +35,6 @@ interface PreferencesRepository {
     suspend fun setHideNotificationContent(enabled: Boolean)
     suspend fun setNotificationPackageAllowed(packageName: String, allowed: Boolean)
     suspend fun setPinnedImage(image: BackgroundImage?)
+    suspend fun setPhotoProviderEnabled(provider: PhotoProvider, enabled: Boolean)
+    suspend fun setPhotoProviderApiKey(provider: PhotoProvider, apiKey: String)
 }

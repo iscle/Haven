@@ -64,6 +64,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.github.iscle.haven.domain.model.providerName
 import com.github.iscle.haven.domain.model.WallpaperHistory
 import com.github.iscle.haven.presentation.common.FlatIconButton
 import com.github.iscle.haven.presentation.common.HavenFilledButton
@@ -143,7 +144,7 @@ fun HistoryScreen(
                 onDismiss = viewModel::hideDetails,
                 onFavoriteClick = { viewModel.toggleFavorite(selected.image.id) },
                 onShowOnClock = { viewModel.showOnClock(selected.image) },
-                onOpenUnsplash = { url -> openUrl(context, url) },
+                onOpenSource = { url -> openUrl(context, url) },
                     onOpenArtistProfile = { url -> openUrl(context, url) }
                 )
             }
@@ -333,7 +334,7 @@ private fun PhotoDetails(
     onDismiss: () -> Unit,
     onFavoriteClick: () -> Unit,
     onShowOnClock: () -> Unit,
-    onOpenUnsplash: (String) -> Unit,
+    onOpenSource: (String) -> Unit,
     onOpenArtistProfile: (String) -> Unit
 ) {
     Row(
@@ -488,11 +489,11 @@ private fun PhotoDetails(
 
             Spacer(Modifier.weight(1f))
 
-            val unsplashUrl = history.image.unsplashUrl
-            if (!unsplashUrl.isNullOrBlank()) {
+            val pageUrl = history.image.pageUrl
+            if (!pageUrl.isNullOrBlank()) {
                 HavenOutlinedButton(
-                    text = "View on Unsplash",
-                    onClick = { onOpenUnsplash(unsplashUrl) },
+                    text = "View on ${history.image.providerName ?: "the web"}",
+                    onClick = { onOpenSource(pageUrl) },
                     icon = Icons.Default.Link,
                     modifier = Modifier.fillMaxWidth()
                 )

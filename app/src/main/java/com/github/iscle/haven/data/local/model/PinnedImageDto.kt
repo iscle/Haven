@@ -22,7 +22,7 @@ data class PinnedImageDto(
         url = url,
         photographer = photographer,
         photographerUsername = photographerUsername,
-        unsplashUrl = unsplashUrl,
+        pageUrl = unsplashUrl,
         artistProfileUrl = artistProfileUrl,
         profileImageUrl = profileImageUrl
     )
@@ -33,7 +33,7 @@ data class PinnedImageDto(
             url = image.url,
             photographer = image.photographer,
             photographerUsername = image.photographerUsername,
-            unsplashUrl = image.unsplashUrl,
+            unsplashUrl = image.pageUrl,
             artistProfileUrl = image.artistProfileUrl,
             profileImageUrl = image.profileImageUrl
         )

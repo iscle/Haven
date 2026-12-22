@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.github.iscle.haven.domain.model.AppPreferences
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.PhotoSourceType
-import com.github.iscle.haven.domain.repository.UnsplashRepository
+import com.github.iscle.haven.domain.repository.PhotoRepository
 import com.github.iscle.haven.domain.usecase.AddPhotoSourceUseCase
 import com.github.iscle.haven.domain.usecase.GetAppPreferencesUseCase
 import com.github.iscle.haven.domain.usecase.GetLastPhotoSourceIdUseCase
@@ -62,7 +62,7 @@ class PhotoSourceViewModel @Inject constructor(
     private val getAppPreferencesUseCase: GetAppPreferencesUseCase,
     private val setShowPhotographerCreditUseCase: SetShowPhotographerCreditUseCase,
     private val getLastPhotoSourceIdUseCase: GetLastPhotoSourceIdUseCase,
-    private val unsplashRepository: UnsplashRepository
+    private val photoRepository: PhotoRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PhotoSourceUiState())
@@ -130,7 +130,7 @@ class PhotoSourceViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isAdding = true, errorMessage = null) }
-            unsplashRepository.getCollectionInfo(collectionId).fold(
+            photoRepository.getCollectionInfo(collectionId).fold(
                 onSuccess = { (title, totalPhotos) ->
                     addPhotoSourceUseCase(
                         PhotoSource(
@@ -202,7 +202,7 @@ class PhotoSourceViewModel @Inject constructor(
             var updated = sources
             var changed = false
             for (source in missing) {
-                val preview = unsplashRepository.getRandomPhotoForSource(source).getOrNull()
+                val preview = photoRepository.getPhotoForSource(source, allowRepeats = false).getOrNull()
                     ?: continue
                 updated = updated.map {
                     if (it.id == source.id) it.copy(previewUrl = preview.url) else it
