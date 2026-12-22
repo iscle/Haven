@@ -9,6 +9,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.serialization.json.JsonObject
 
 /** Unsplash's public API (api.unsplash.com), authorised with the user's Access Key. */
 @Singleton
@@ -56,7 +57,7 @@ class UnsplashApiService @Inject constructor(
      * endpoint is the photo's `download_location`; it returns a JSON link.
      */
     suspend fun trackDownload(apiKey: String, photoId: String): Result<Unit> =
-        request<kotlinx.serialization.json.JsonObject>(
+        request<JsonObject>(
             apiKey,
             listOf("photos", photoId, "download")
         ).map { }

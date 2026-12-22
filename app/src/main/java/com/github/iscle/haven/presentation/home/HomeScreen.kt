@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -13,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -54,6 +56,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -520,7 +523,7 @@ private fun NotificationStack(
         }
 
         visible.forEachIndexed { index, notification ->
-            androidx.compose.animation.AnimatedVisibility(
+            AnimatedVisibility(
                 visible = true,
                 enter = fadeIn(tween(HavenMotion.SCREEN_MILLIS)) +
                         expandVertically(tween(HavenMotion.SCREEN_MILLIS)),
@@ -679,7 +682,7 @@ private fun NotificationAppIcon(
 ) {
     val icon = rememberAppIcon(notification.packageName)
     if (icon != null) {
-        androidx.compose.foundation.Image(
+        Image(
             bitmap = icon,
             contentDescription = notification.appLabel,
             modifier = modifier.size(30.dp)
@@ -761,7 +764,7 @@ private fun ForecastStrip(
 @Composable
 private fun ForecastColumn(
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     temperature: String,
     emphasized: Boolean
 ) {

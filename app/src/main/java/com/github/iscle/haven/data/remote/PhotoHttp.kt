@@ -6,6 +6,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,7 +19,7 @@ interface PhotoHttp {
 class PhotoHttpException(
     val statusCode: Int,
     body: String = ""
-) : java.io.IOException("HTTP $statusCode${body.take(160).let { if (it.isBlank()) "" else ": $it" }}") {
+) : IOException("HTTP $statusCode${body.take(160).let { if (it.isBlank()) "" else ": $it" }}") {
     /** Unsplash answers an exhausted hourly limit with 403 and this text. */
     val isRateLimit: Boolean = statusCode == 429 ||
         (statusCode == 403 && body.contains("Rate Limit", ignoreCase = true))

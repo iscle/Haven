@@ -2,6 +2,7 @@ package com.github.iscle.haven.data.notifications
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 
 /**
@@ -21,5 +22,5 @@ object NotificationAccess {
         }
     }
 
-    fun settingsIntent() = android.content.Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    fun settingsIntent() = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 }

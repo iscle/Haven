@@ -105,6 +105,7 @@ import com.github.iscle.haven.ui.theme.HavenOnSurfaceFaint
 import com.github.iscle.haven.ui.theme.HavenOnSurfaceMuted
 import com.github.iscle.haven.ui.theme.HavenSurface
 import com.github.iscle.haven.ui.theme.HavenSurfaceRaised
+import kotlin.math.abs
 
 /** The panes in the settings rail. */
 enum class SettingsPane(val title: String, val icon: ImageVector) {
@@ -151,7 +152,7 @@ private fun formatInterval(seconds: Int): String {
 private fun findClosestIntervalIndex(value: Int): Int {
     // Find the closest interval to the given value
     return backgroundIntervals
-        .mapIndexed { index, interval -> index to kotlin.math.abs(interval - value) }
+        .mapIndexed { index, interval -> index to abs(interval - value) }
         .minByOrNull { it.second }
         ?.first ?: 0
 }
@@ -916,7 +917,7 @@ private fun ClockPane(
         icon = Icons.Default.Add,
         modifier = Modifier.fillMaxWidth(),
         height = 62.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
         contentColor = HavenOnSurfaceMuted,
         dashed = true
     )
@@ -1077,7 +1078,7 @@ private fun NotificationsPane(
             icon = Icons.AutoMirrored.Filled.List,
             modifier = Modifier.fillMaxWidth(),
             height = 60.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
             contentColor = HavenOnSurfaceMuted
         )
     }

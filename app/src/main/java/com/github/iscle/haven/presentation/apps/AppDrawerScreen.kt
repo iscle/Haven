@@ -3,6 +3,7 @@ package com.github.iscle.haven.presentation.apps
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -57,6 +58,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -364,7 +366,7 @@ private fun DrawerFooter(
             letterSpacing = 1.02.sp,
             color = HavenOnSurfaceDim,
             modifier = Modifier.weight(1f),
-            textAlign = androidx.compose.ui.text.style.TextAlign.End
+            textAlign = TextAlign.End
         )
     }
 }
@@ -498,7 +500,7 @@ private fun AppSearchPane(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 26.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -679,7 +681,7 @@ private fun launchPackage(context: Context, packageName: String): Boolean {
     }
 }
 
-private fun android.content.pm.PackageManager.getLaunchIntentForPackageCompat(
+private fun PackageManager.getLaunchIntentForPackageCompat(
     packageName: String
 ): Intent? = getLaunchIntentForPackage(packageName)
     ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

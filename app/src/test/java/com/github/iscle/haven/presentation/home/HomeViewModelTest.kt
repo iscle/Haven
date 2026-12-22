@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.*
@@ -38,7 +39,7 @@ class HomeViewModelTest {
         `when`(preferences.appPreferences).thenReturn(flowOf(AppPreferences()))
         `when`(notifications.notifications).thenReturn(flowOf(emptyList()))
         // Mockito answers a suspend Boolean with null, which cannot be unboxed.
-        kotlinx.coroutines.runBlocking { `when`(photos.isPicsumEnabled()).thenReturn(false) }
+        runBlocking { `when`(photos.isPicsumEnabled()).thenReturn(false) }
     }
 
     @After fun tearDown() {

@@ -5,6 +5,7 @@ import com.github.iscle.haven.domain.repository.PhotoRepository
 import com.github.iscle.haven.domain.repository.PreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,7 +21,7 @@ class GetRandomBackgroundImageUseCaseTest {
 
     init {
         // Mockito answers a suspend Boolean with null, which cannot be unboxed.
-        kotlinx.coroutines.runBlocking { `when`(photos.isPicsumEnabled()).thenReturn(false) }
+        runBlocking { `when`(photos.isPicsumEnabled()).thenReturn(false) }
     }
 
     @Test fun `bookkeeping failures do not discard a usable photo`() = runTest {

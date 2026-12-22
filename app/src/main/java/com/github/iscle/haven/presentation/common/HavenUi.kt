@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.iscle.haven.ui.theme.HavenAccent
@@ -221,7 +222,7 @@ fun SegmentedToggle(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 26.dp,
     verticalPadding: Dp = 10.dp,
-    fontSize: androidx.compose.ui.unit.TextUnit = 20.sp
+    fontSize: TextUnit = 20.sp
 ) {
     Row(
         modifier = modifier

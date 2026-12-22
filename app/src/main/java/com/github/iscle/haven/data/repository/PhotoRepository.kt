@@ -21,6 +21,7 @@ import com.github.iscle.haven.domain.model.PhotoProviderSettings
 import com.github.iscle.haven.domain.model.PhotoSource
 import com.github.iscle.haven.domain.model.PhotoSourceType
 import com.github.iscle.haven.domain.model.WallpaperHistory
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
@@ -41,9 +42,9 @@ class PhotoRepositoryImpl @Inject constructor(
 ) : PhotoRepositoryInterface {
 
     /** Photos already reported to Unsplash this session. */
-    private val trackedDownloads: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val trackedDownloads: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    private val collectionPages = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val collectionPages = ConcurrentHashMap<String, Int>()
 
     override suspend fun getPhotoForSource(
         source: PhotoSource,

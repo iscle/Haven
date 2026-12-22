@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -404,35 +405,10 @@ private fun SourceCard(
                 )
             }
 
-            androidx.compose.animation.AnimatedVisibility(
+            ActiveBadge(
                 visible = isActive && source.enabled,
-                enter = fadeIn(tween(HavenMotion.SCREEN_MILLIS)) + scaleIn(initialScale = 0.9f),
-                exit = fadeOut(tween(HavenMotion.CONTROL_MILLIS)),
                 modifier = Modifier.align(Alignment.TopStart)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.45f))
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = HavenMint,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "Active now",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
+            )
 
             // Seeded sources stay put; anything the user added can be removed.
             if (source.id != "default-query" && source.id != "favorites") {
@@ -526,5 +502,42 @@ private fun AddDevicePhotosTile(onClick: () -> Unit) {
             fontSize = 16.sp,
             color = HavenOnSurfaceDim
         )
+    }
+}
+
+/**
+ * Marks the source the clock is showing now. Kept out of the card's Column
+ * so AnimatedVisibility is the plain overload rather than ColumnScope's.
+ */
+@Composable
+private fun ActiveBadge(visible: Boolean, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(HavenMotion.SCREEN_MILLIS)) + scaleIn(initialScale = 0.9f),
+        exit = fadeOut(tween(HavenMotion.CONTROL_MILLIS)),
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(12.dp)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.45f))
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = HavenMint,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = "Active now",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White
+            )
+        }
     }
 }
